@@ -221,3 +221,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# macOS
+.DS_Store
+
+# Project data
+/data/raw/*
+/data/interim/*
+/data/processed/*
+
+# Trained models
+/models/*
+
+# Generated outputs
+/outputs/*
+
+# Preserve directory structure
+!.gitkeep
