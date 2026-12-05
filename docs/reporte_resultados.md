@@ -31,7 +31,7 @@ ResNet18 se ajustó en tres etapas. Los fondos de cada curva identifican las eta
 
 ## Comparación de regularización
 
-E0 es la referencia ids2020_v2. E1 añade aumento geométrico, E2 dropout de 0.3, E3 aumenta weight decay a 0.005 y E4 eleva el lote a 32. E5 combina los cuatro cambios: aumento geométrico, dropout de 0.3, weight decay de 0.005 y lote de 32.
+E0 (ids2020_v2) es la referencia de tres etapas, con aumento desactivado, dropout de 0.0, weight decay de 0.0005 y lote de 16. E1 activa solo el aumento geométrico, E2 aplica solo dropout de 0.3, E3 sube solo el weight decay a 0.005 y E4 eleva solo el lote a 32. E5 combina los cuatro cambios. Cada experimento se ejecutó para las tres CNN, con 18 entrenamientos en total.
 
 | Exp. | CNN-A | CNN-B | CNN-C | Promedio | Reducción |
 | --- | --- | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ E0 es la referencia ids2020_v2. E1 añade aumento geométrico, E2 dropout de 0.3
 
 *Comparación exclusivamente en validación. El promedio pondera por igual las tres CNN. Reducción = 100 × (1 − promedio / promedio de E0).*
 
-La tabla documenta los resultados de la búsqueda ya concluida. Las estimaciones de prueba que siguen corresponden a E1 y a los bosques de ids2020_v1.
+Se seleccionó E1 antes de evaluar en prueba. Obtuvo el menor MSE sobre IDS estandarizado en las tres CNN y el mejor promedio (0.4785). La combinación E5 quedó por encima (0.5433). La evaluación de prueba usa los mejores checkpoints de E1 y los bosques de ids2020_v1.
 
 ## Desempeño global en prueba
 
