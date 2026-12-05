@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from os.path import relpath
 from pathlib import Path
 
 import numpy as np
@@ -10,7 +11,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from .baseline import construir_predictores
-from .dataset import CANALES, CONFIG_PREDETERMINADA, DatasetAGEB, cargar_datos, leer_config, ruta_salida
+from .dataset import CANALES, CONFIG_PREDETERMINADA, RAIZ, DatasetAGEB, cargar_datos, leer_config, ruta_salida
 from .model import construir_modelo, seleccionar_dispositivo
 
 
@@ -148,7 +149,8 @@ def evaluar(config, conjunto, dispositivo, modelos, salida, *, solo_cnn=False, m
     comparaciones.to_csv(salida / "hipotesis.csv", index=False)
     (salida / "evaluacion.json").write_text(
         json.dumps({"conjunto": conjunto, "configuracion": config,
-                    "artefactos": [str(r) for r in (*rutas_cnn.values(), *rutas_rf.values())]},
+                    "artefactos": [Path(relpath(r, RAIZ)).as_posix()
+                                   for r in (*rutas_cnn.values(), *rutas_rf.values())]},
                    ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )

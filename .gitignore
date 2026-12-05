@@ -226,6 +226,11 @@ __marimo__/
 .DS_Store
 
 # Project data
+/data/*
+!/data/README.md
+!/data/raw/
+!/data/interim/
+!/data/processed/
 /data/raw/*
 /data/interim/*
 /data/processed/*

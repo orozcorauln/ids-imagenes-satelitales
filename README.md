@@ -111,14 +111,18 @@ Los archivos de datos, pesos de los modelos y resultados generados se mantienen 
 - uv
 - Git y GitHub
 
-## Reproducibilidad
+## Disponibilidad de datos y reproducibilidad
+
+El repositorio excluye los datos originales, intermedios y procesados, así como los checkpoints de los modelos. El pipeline completo requiere descargar los insumos originales, colocarlos en las ubicaciones indicadas y ejecutar los procedimientos en el orden documentado después de clonar el repositorio. Consulta [fuentes, estructura de datos y pasos de reproducción](data/README.md).
+
+El [reporte técnico](docs/reporte_resultados.md), su [versión PDF](docs/reporte_resultados.pdf) y las figuras de `docs/figuras/` permiten consultar los principales hallazgos sin volver a entrenar los modelos.
 
 El proyecto utiliza uv para administrar el entorno virtual y las dependencias.
 
 La configuración del entorno puede realizarse mediante:
 
 ```bash
-uv sync
+uv sync --locked
 ```
 
 El procesamiento y la exploración de datos se documentan mediante Jupyter Notebooks. El entrenamiento y la evaluación de los modelos se implementan mediante scripts independientes de Python, con configuraciones experimentales centralizadas.
