@@ -1,117 +1,134 @@
-# Estimación del Índice de Desarrollo Social en la Ciudad de México mediante imágenes satelitales y aprendizaje profundo
+# Predicción del Índice de Desarrollo Social mediante imágenes satelitales
 
-**Autor:** Raúl Orozco Núñez
+## Descripción del proyecto
 
-## 1. Planteamiento del problema
+Este proyecto explora el uso de imágenes satelitales y técnicas de aprendizaje profundo (*Deep Learning*) para predecir el Índice de Desarrollo Social (IDS) de las Áreas Geoestadísticas Básicas (AGEB) urbanas de la Ciudad de México.
 
-La disponibilidad de información territorial sobre las condiciones de vida de la población es fundamental para identificar desigualdades socioespaciales y orientar las políticas públicas. En la Ciudad de México, el Índice de Desarrollo Social (IDS), elaborado por Evalúa CDMX, permite analizar distintas dimensiones del bienestar mediante una medida sintética construida a partir de indicadores asociados con las Necesidades Básicas Insatisfechas (NBI). Sin embargo, su actualización depende de la disponibilidad y procesamiento de información censal, lo que limita la frecuencia de las estimaciones territoriales.
+La investigación busca contribuir al desarrollo de herramientas de ciencia de datos aplicadas al análisis territorial y a las políticas públicas, explorando el potencial de fuentes alternativas de información para estimar indicadores de desarrollo social con un elevado nivel de desagregación geográfica.
 
-Ante esta limitación, las imágenes satelitales y las técnicas de aprendizaje profundo representan una alternativa para producir estimaciones indirectas del desarrollo social. Investigaciones recientes, como las de Ramírez-González et al. (2025, 2026), han utilizado redes neuronales convolucionales (CNN) e imágenes multiespectrales y de luminosidad nocturna para predecir indicadores socioeconómicos en México. El presente proyecto retoma esta aproximación y propone utilizar las estimaciones oficiales del IDS de 2020 para entrenar y evaluar modelos predictivos a nivel AGEB urbana en la Ciudad de México.
+El proyecto se desarrolla en el marco de la Maestría en Ciencia de Datos y Políticas Públicas.
 
-## 2. Objetivo
+## Objetivo
 
-Estimar el Índice de Desarrollo Social (IDS) de la Ciudad de México a nivel AGEB urbana, mediante el desarrollo y evaluación de modelos de aprendizaje profundo que utilicen imágenes satelitales multiespectrales e información de luminosidad nocturna. Se utilizarán las estimaciones oficiales de 2020 realizadas por Evalúa CDMX para el entrenamiento y la evaluación del desempeño predictivo de los modelos mediante particiones espaciales.
+Evaluar la capacidad predictiva de las redes neuronales convolucionales para estimar el IDS 2020 de las AGEB urbanas de la Ciudad de México mediante imágenes satelitales multiespectrales e información sobre luminosidad nocturna.
 
-## 3. Preguntas de investigación
+## Fuentes de información
 
-1. ¿En qué medida las imágenes satelitales permiten estimar el Índice de Desarrollo Social a nivel AGEB urbana en la Ciudad de México?
-
-2. ¿En qué medida la incorporación de bandas del espectro no visible mejora el desempeño predictivo de las redes neuronales convolucionales respecto de modelos que utilizan exclusivamente imágenes RGB?
-
-3. ¿En qué medida la incorporación de información de luminosidad nocturna mejora el desempeño predictivo de los modelos que utilizan imágenes multiespectrales?
-
-4. ¿En qué medida las redes neuronales convolucionales presentan un mejor desempeño predictivo respecto de una línea base que utiliza información satelital agregada por AGEB?
-
-## 4. Datos y variable objetivo
-
-La variable objetivo será el valor numérico global del IDS elaborado por Evalúa CDMX para 2020, a nivel AGEB urbana. Se utilizarán las estimaciones oficiales como etiquetas de entrenamiento, sin reconstruir el índice a partir de los microdatos censales.
-
-Las fuentes de información consideradas son:
-
-- Estimaciones oficiales del IDS 2020 por AGEB urbana.
-- Imágenes multiespectrales Landsat-8, preferentemente de la Geomediana del Cubo de Datos Geoespaciales de México del INEGI, con una resolución espacial de 30 metros por píxel.
-- Imágenes de luminosidad nocturna del sensor VIIRS.
-- Información geográfica correspondiente a las AGEB urbanas de la Ciudad de México.
-
-En caso de que no sea posible acceder oportunamente a los productos de la Geomediana del INEGI, se considerará la generación de un compuesto anual de imágenes Landsat-8 mediante Google Earth Engine.
-
-Previo al procesamiento de las imágenes, se verificará la disponibilidad, correspondencia territorial y características de las fuentes de información, particularmente la disponibilidad del IDS como variable numérica continua.
-
-## 5. Arquitectura y configuraciones experimentales
-
-Se utilizará ResNet-18, una red neuronal convolucional preentrenada que será adaptada mediante técnicas de aprendizaje por transferencia para realizar una tarea de regresión.
-
-Se compararán tres configuraciones experimentales:
-
-| Configuración | Información de entrada |
+| Fuente | Información utilizada |
 |---|---|
-| A | Tres bandas Landsat-8 correspondientes al espectro visible (RGB), conservando la primera capa preentrenada. |
-| B | Seis bandas Landsat-8, adaptando la primera capa de la red para incorporar los canales adicionales. |
-| C | Seis bandas Landsat-8 e información de luminosidad nocturna mediana por AGEB. |
+| Evalúa Ciudad de México | Índice de Desarrollo Social 2020 por AGEB |
+| INEGI – Marco Geoestadístico | Delimitación territorial de las AGEB urbanas |
+| INEGI – Geomediana Landsat 2020 | Imágenes satelitales multiespectrales con resolución espacial de 30 metros |
+| Earth Observation Group – VIIRS | Información anual sobre luminosidad nocturna |
 
-La comparación entre las configuraciones permitirá analizar la contribución de las bandas adicionales y de la información de luminosidad nocturna al desempeño predictivo de los modelos.
+## Metodología
 
-Adicionalmente, se utilizará como línea base un modelo de regresión ridge o un bosque aleatorio, empleando la media de cada banda Landsat-8 y la luminosidad nocturna mediana por AGEB.
+### Procesamiento e integración de datos
 
-## 6. Procesamiento de imágenes satelitales
+- Extracción de ventanas de imágenes satelitales de 40 × 40 píxeles, equivalentes a una superficie de 1.44 km², centradas en los centroides de las AGEB.
+- Identificación e imputación de valores faltantes mediante ponderación por distancia inversa (IDW).
+- Escalamiento de los valores de reflectancia.
+- Cálculo de la mediana de luminosidad nocturna ponderada por superficie de intersección para cada AGEB.
+- Integración de información satelital, geográfica y socioeconómica.
+- Estandarización de los predictores y de la variable objetivo para las redes neuronales utilizando exclusivamente estadísticas del conjunto de entrenamiento.
 
-Las imágenes se procesarán mediante recortes georreferenciados asociados con las AGEB urbanas.
+### Validación espacial
 
-Previo al entrenamiento, se establecerá una especificación experimental que determine:
+Para reducir el riesgo de fuga de información derivado de la proximidad geográfica y del solapamiento entre imágenes satelitales, se utiliza una estrategia de partición espacial basada en bloques de 4 × 4 kilómetros.
 
-- Las dimensiones de las ventanas de imágenes y su relación con los centroides de las AGEB.
-- El tratamiento de los píxeles ubicados fuera de los polígonos.
-- La estrategia de separación espacial para evitar el traslape de imágenes entre los conjuntos de entrenamiento, validación y prueba.
-- La normalización de las bandas espectrales.
-- La estandarización de la variable objetivo.
+Se construyen tres regiones espacialmente contiguas y se aplica una exclusión simétrica de las observaciones cuyos chips presentan solapamientos de superficie entre diferentes conjuntos.
 
-Las estadísticas utilizadas para la normalización y estandarización se calcularán exclusivamente a partir del conjunto de entrenamiento.
+| Conjunto | AGEB |
+|---|---:|
+| Entrenamiento | 1,510 |
+| Validación | 241 |
+| Prueba | 275 |
+| **Total** | **2,026** |
 
-## 7. Entrenamiento y validación
+### Diseño experimental
 
-Se utilizarán datos correspondientes a 2020, con una división aproximada de 70% para entrenamiento, 15% para validación y 15% para prueba.
+Se comparan dos familias de modelos: redes neuronales convolucionales (CNN) y Random Forest (RF).
 
-Las particiones se realizarán mediante agrupaciones espaciales para reducir la dependencia entre unidades territoriales vecinas y evitar la fuga de información entre conjuntos. Se verificará que las distribuciones del IDS sean similares entre las particiones.
+Ambas familias utilizan tres especificaciones de información satelital:
 
-Se mantendrán los mismos conjuntos de datos y la misma semilla aleatoria entre configuraciones experimentales, modificando únicamente el factor experimental correspondiente.
+| Especificación | Información de entrada |
+|---|---|
+| A | Bandas del espectro visible (RGB) |
+| B | RGB, infrarrojo cercano (NIR) e infrarrojo de onda corta (SWIR1 y SWIR2) |
+| C | Seis bandas espectrales y luminosidad nocturna (VIIRS) |
 
-Previo a la implementación de los modelos, se definirán explícitamente los siguientes elementos:
+Las redes neuronales convolucionales utilizan una arquitectura ResNet18 preentrenada en ImageNet, adaptada a un problema de regresión mediante transferencia de aprendizaje.
 
-- Tamaño de los bloques espaciales y semilla aleatoria.
-- Inicialización de los parámetros correspondientes a los canales adicionales.
-- Estrategia de aprendizaje por transferencia.
-- Función de pérdida y optimizador.
-- Tasa de aprendizaje y tamaño de lote.
-- Número de épocas y criterio de parada.
+La incorporación de canales adicionales se realiza mediante la estrategia de inicialización *same-scaled*, siguiendo a Yeh et al. (2020).
 
-La especificación experimental se conservará como versión inicial y cualquier modificación posterior se documentará explícitamente.
+Para los modelos Random Forest se utilizan las medias de reflectancia de las bandas correspondientes y, cuando procede, la mediana ponderada de luminosidad nocturna.
 
-## 8. Evaluación del desempeño predictivo
+### Hipótesis de investigación
 
-El desempeño de los modelos se evaluará mediante las siguientes métricas:
+1. La incorporación de bandas infrarrojas mejorará la capacidad predictiva respecto al uso exclusivo de bandas RGB.
+2. La incorporación de luminosidad nocturna mejorará la capacidad predictiva respecto al uso exclusivo de las seis bandas espectrales.
+3. La contribución predictiva de la luminosidad nocturna será superior a la de las bandas infrarrojas adicionales.
+4. Las redes neuronales convolucionales presentarán un desempeño predictivo superior al de sus respectivas líneas base Random Forest.
 
+### Evaluación
+
+El desempeño predictivo se evaluará mediante:
+
+- Coeficiente de determinación (R²).
 - Error absoluto medio (MAE).
 - Raíz del error cuadrático medio (RMSE).
-- Coeficiente de determinación (R²).
+- Error medio o sesgo.
+- Desviación estándar del error.
+- Desviación estándar del error absoluto.
 
-Se analizarán las curvas de entrenamiento y validación, así como la distribución de los errores por AGEB y su agregación por alcaldía y niveles del IDS.
+Además de la evaluación global, se analizará la heterogeneidad de los errores por estrato del IDS y alcaldía.
 
-Los resultados de las redes neuronales convolucionales se compararán con los de la línea base, utilizando las mismas particiones espaciales.
+## Estructura del repositorio
 
-## 9. Resultados esperados
+| Directorio | Contenido |
+|---|---|
+| `configs/` | Configuraciones experimentales |
+| `data/raw/` | Datos originales |
+| `data/interim/` | Datos intermedios |
+| `data/processed/` | Datos procesados para el modelado |
+| `docs/` | Documentación metodológica |
+| `models/` | Modelos entrenados y checkpoints |
+| `notebooks/` | Exploración, procesamiento y análisis de datos |
+| `outputs/` | Métricas, predicciones, registros y visualizaciones |
+| `src/` | Scripts de entrenamiento y evaluación |
 
-Se espera que las imágenes satelitales permitan identificar patrones territoriales asociados con el desarrollo social y que la incorporación de bandas espectrales adicionales e información de luminosidad nocturna contribuya a mejorar el desempeño predictivo de los modelos.
+Los archivos de datos, pesos de los modelos y resultados generados se mantienen fuera del control de versiones.
 
-Previo al entrenamiento, se establecerán expectativas cuantitativas respecto del desempeño predictivo, la contribución de la luminosidad nocturna y las características de las AGEB en las que se espera observar mayores errores.
+## Herramientas y tecnologías
 
-La superioridad de las redes neuronales convolucionales respecto de la línea base no se asumirá como un resultado necesario de la investigación.
+- Python 3.12
+- PyTorch y torchvision
+- Scikit-learn
+- NumPy y pandas
+- GeoPandas y Rasterio
+- SciPy
+- Jupyter Notebooks
+- uv
+- Git y GitHub
 
-## 10. Extensión opcional: aplicación temporal
+## Reproducibilidad
 
-En caso de concluir satisfactoriamente las etapas de procesamiento, entrenamiento y evaluación correspondientes a 2020, se explorará la aplicación de la configuración con mejor desempeño predictivo a imágenes satelitales correspondientes a 2025.
+El proyecto utiliza uv para administrar el entorno virtual y las dependencias.
 
-Las estimaciones tendrán carácter exploratorio, dado que su precisión temporal no podrá verificarse sin mediciones oficiales comparables del IDS para ese año.
+La configuración del entorno puede realizarse mediante:
 
-## 11. Estado del proyecto
+```bash
+uv sync
+```
 
-En desarrollo. Actualmente se realiza la revisión de literatura, la verificación de la disponibilidad de las fuentes de información y la definición de la especificación experimental. Asimismo, se determinarán los recursos computacionales necesarios para el procesamiento de los datos y el entrenamiento de los modelos.
+El procesamiento y la exploración de datos se documentan mediante Jupyter Notebooks. El entrenamiento y la evaluación de los modelos se implementan mediante scripts independientes de Python, con configuraciones experimentales centralizadas.
+
+## Referencias seleccionadas
+
+Jean, N., Burke, M., Xie, M., Davis, W. M., Lobell, D. B., & Ermon, S. (2016). Combining satellite imagery and machine learning to predict poverty. *Science, 353*(6301), 790–794. https://doi.org/10.1126/science.aaf7894
+
+Yeh, C., Perez, A., Driscoll, A., Azzari, G., Tang, Z., Lobell, D., Ermon, S., & Burke, M. (2020). Using publicly available satellite imagery and deep learning to understand economic well-being in Africa. *Nature Communications, 11*, 2583. https://doi.org/10.1038/s41467-020-16185-w
+
+## Alcance y limitaciones
+
+El proyecto tiene un carácter académico y experimental. Las predicciones obtenidas no pretenden sustituir las mediciones oficiales del desarrollo social, sino explorar el potencial de las imágenes satelitales como fuente complementaria de información para el análisis socioeconómico territorial.
