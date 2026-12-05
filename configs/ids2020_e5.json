@@ -1,0 +1,62 @@
+{
+  "datos": {
+    "base": "data/processed/base_maestra_2020.parquet",
+    "particiones": "data/processed/particiones_espaciales_2020.parquet",
+    "chips": "data/processed/geomediana_2020_chips.npz",
+    "normalizacion": "data/processed/estadisticas_normalizacion_2020.json",
+    "tamano_bloque_m": 4000,
+    "semilla_particion": 5826,
+    "conteos": {
+      "entrenamiento": 1510,
+      "validacion": 241,
+      "prueba": 275
+    }
+  },
+  "cnn": {
+    "tamano_imagen": 128,
+    "batch_size": 32,
+    "num_workers": 0,
+    "semilla": 42,
+    "epocas_por_etapa": 30,
+    "paciencia": 7,
+    "weight_decay": 0.005,
+    "etapa_3": true,
+    "lotes_piloto": {
+      "entrenamiento": 10,
+      "validacion": 5
+    },
+    "tasas": {
+      "1": {
+        "base": 0.0001,
+        "cabeza": 0.0002
+      },
+      "2": {
+        "base": 0.0001,
+        "cabeza": 0.0002
+      },
+      "3": {
+        "base": 1e-05,
+        "cabeza": 2e-05
+      }
+    },
+    "aumento_geometrico": true,
+    "dropout": 0.3
+  },
+  "random_forest": {
+    "n_estimators": 500,
+    "max_depth": null,
+    "min_samples_split": 10,
+    "min_samples_leaf": 5,
+    "max_features": 1.0,
+    "criterion": "squared_error",
+    "random_state": 42,
+    "n_jobs": -1
+  },
+  "ejecucion": "ids2020_e5",
+  "salidas": {
+    "modelos": "models",
+    "logs": "outputs/logs",
+    "metricas": "outputs/metrics",
+    "figuras": "outputs/figures"
+  }
+}
